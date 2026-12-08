@@ -8,10 +8,16 @@ extension UTType {
 struct MarkdownDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.markdownText]
 
-    init(configuration: ReadConfiguration) throws {}
+    /// The bytes as read, so Duplicate / Save As write a copy; the document reverts on outside changes, keeping them current
+    private let contents: Data
+
+    init(configuration: ReadConfiguration) throws {
+        guard let contents = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+        self.contents = contents
+    }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        throw CocoaError(.featureUnsupported)
+        FileWrapper(regularFileWithContents: contents)
     }
 }
 

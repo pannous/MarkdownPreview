@@ -29,3 +29,4 @@ DONE: Standard hieroglyphs sat high (baseline) next to Aegyptus' extended ones (
 - probe "uniscript only in files starting with <:" fails by design since uniscript is on in every file (plain.md now shows α 𝔄); the check and plain.md text need updating (user's test, not changed)
 - probes/test.sh: 21 uniscript checks fail because the Uniscript package now warns on bare <:alpha> ("looks like an opening tag: write \:alpha or <:alpha/>"), wrapping converted characters in uniscript-warning spans; decide whether samples move to \:alpha / <:alpha/> or the package relaxes the warning
 - DONE [[#heading]] wiki links to headings of the same file; [[page#Heading Name]] now slugified like heading ids
+TODO: probes/test.sh: 24 renderer/uniscript checks fail (2026-12-08); probes link build/Build/Products/Release, whose MarkdownRenderer.framework dates from Sep 23 — likely stale, install.sh may build elsewhere
