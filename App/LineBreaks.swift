@@ -37,9 +37,10 @@ enum LineBreaks {
 
 extension LineBreaks {
     /// Rewrites the file in place; beeps when it already has hard breaks everywhere or cannot be written.
+    /// Not atomically: an atomic save renames a new file over the old one, cutting it off from its hard links.
     static func fix(_ fileURL: URL) {
         guard let markdown = try? String(contentsOf: fileURL, encoding: .utf8) else { return NSSound.beep() }
         let fixed = hardened(markdown)
-        guard fixed != markdown, (try? fixed.write(to: fileURL, atomically: true, encoding: .utf8)) != nil else { return NSSound.beep() }
+        guard fixed != markdown, (try? fixed.write(to: fileURL, atomically: false, encoding: .utf8)) != nil else { return NSSound.beep() }
     }
 }
