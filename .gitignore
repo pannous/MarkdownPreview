@@ -9,6 +9,7 @@ probes/fold_sections
 probes/fonts/cascade_timing
 probes/fonts/covering_fonts
 probes/ids_spacing
+probes/latex_fix
 probes/line_breaks
 probes/render_cli
 probes/scroll
