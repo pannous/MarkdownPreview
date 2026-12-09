@@ -92,6 +92,8 @@ check "section folding (⌘/⌃ [ ], click, survives reload) in an offscreen WKW
 
 xcrun swiftc -parse-as-library "$PROBES/../App/LineBreaks.swift" "$PROBES/line_breaks.swift" -o "$PROBES/line_breaks" 2>/dev/null
 check "Fix button turns newlines into hard line breaks (fences untouched)" "$PROBES/line_breaks"
+xcrun swiftc -O -parse-as-library "$PROBES/latex_fix.swift" -o "$PROBES/latex_fix" -F "$FRAMEWORKS" -Xlinker -rpath -Xlinker "$FRAMEWORKS"
+check "Fix button turns LaTeX into Unicode (math spans, bare commands; code and \$ untouched)" "$PROBES/latex_fix"
 xcrun swiftc -parse-as-library "$PROBES/../App/WikiLinks.swift" "$PROBES/wiki_links/resolve.swift" -o "$PROBES/wiki_links/resolve" 2>/dev/null
 check "wiki links to pages elsewhere in the folder tree, missing ones named for the editor" "$PROBES/wiki_links/resolve"
 xcrun swiftc -parse-as-library "$PROBES/../App/TabNavigation.swift" "$PROBES/tab_keys.swift" -o "$PROBES/tab_keys" 2>/dev/null

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import MarkdownRenderer
 
 /// First installed editor wins; override with `defaults write com.pannous.MarkdownPreview editorBundleIdentifier <bundle id>`.
 private let editorOverrideKey = "editorBundleIdentifier"
@@ -45,14 +46,15 @@ struct EditButton: View {
     }
 }
 
-/// Fix (⌘⇧L) rewrites the file so every newline inside a paragraph becomes a hard line break; live reload shows the result.
+/// Fix (⌘⇧L) rewrites the file so every newline inside a paragraph becomes a hard line break and LaTeX becomes Unicode
+/// (`\(\lambda x\)`, `\alpha` → λx, α); live reload shows the result.
 struct FixLineBreaksButton: View {
     let fileURL: URL
 
     var body: some View {
-        Button { LineBreaks.fix(fileURL) } label: { Label("Fix", systemImage: "text.append") }
+        Button { LineBreaks.fix(fileURL, also: LatexMath.converted) } label: { Label("Fix", systemImage: "text.append") }
             .keyboardShortcut("l", modifiers: [.command, .shift])
-            .help("Add two trailing spaces so every newline shows as a line break (⌘⇧L)")
+            .help("Add two trailing spaces so every newline shows as a line break, and turn LaTeX into Unicode (⌘⇧L)")
             .floating()
     }
 }
