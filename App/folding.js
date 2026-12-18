@@ -93,10 +93,10 @@
   window.unfoldShallowest = () => foldLevel(Math.min, isCollapsed, false);
   window.refreshFolds = refreshFolds;
 
-  // Escape collapses an open Contents first; otherwise the app closes the window (or tab)
+  // Escape collapses an open Contents first; otherwise the app quits, keeping its tabs for next time
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (!tableOfContents.open) return window.webkit?.messageHandlers?.closeWindow?.postMessage(null);
+    if (!tableOfContents.open) return window.webkit?.messageHandlers?.quit?.postMessage(null);
     const focusWasInside = tableOfContents.contains(document.activeElement);
     tableOfContents.open = false;
     if (focusWasInside) summary.focus({ preventScroll: true });

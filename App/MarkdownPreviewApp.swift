@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         SingleInstance.handOverIfAlreadyRunning()
         Tabs.preferAlways()
+        Tabs.keepOnQuit()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

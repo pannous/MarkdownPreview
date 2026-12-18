@@ -1,6 +1,7 @@
 import AppKit
 
 private let tabbingModeKey = "AppleWindowTabbingMode"
+private let keepWindowsOnQuitKey = "NSQuitAlwaysKeepsWindows"
 private let ignoreSavedWindowsKey = "ApplePersistenceIgnoreState"
 
 /// Every document opens as a tab of the one window, whatever the system setting says.
@@ -8,6 +9,9 @@ enum Tabs {
     private static let documentWindows = NSHashTable<NSWindow>.weakObjects()
 
     static func preferAlways() { UserDefaults.standard.set("always", forKey: tabbingModeKey) }
+
+    /// Quitting (⌘Q, Escape) keeps the tabs for the next launch, whatever "Close windows when quitting" says
+    static func keepOnQuit() { UserDefaults.standard.set(true, forKey: keepWindowsOnQuitKey) }
 
     /// The tabbing preference misses windows opened while the app is inactive or restored at launch: any document
     /// window outside the existing window's tab group joins it

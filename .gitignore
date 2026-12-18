@@ -23,4 +23,4 @@ probes/glyph_fonts
 probes/group_ink
 probes/wiki_links/resolve
 probes/tab_keys
-probes/escape_closes_window
+probes/escape_quits
