@@ -23,6 +23,9 @@ private let linkScript = WKUserScript(source: """
     });
     """, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
 
+/// folding.js posts it on Escape when Contents is already collapsed: the window (or tab) closes
+private let closeMessage = "closeWindow"
+
 /// Script messages reach the coordinator without the content controller keeping it (and its tab) alive.
 private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
     weak var target: WKScriptMessageHandler?
@@ -44,7 +47,9 @@ struct MarkdownWebView: NSViewRepresentable {
         configuration.setURLSchemeHandler(UserFontSchemeHandler(), forURLScheme: UserFontSchemeHandler.scheme)
         configuration.userContentController.addUserScript(foldingScript)
         configuration.userContentController.addUserScript(linkScript)
-        configuration.userContentController.add(WeakMessageHandler(context.coordinator), name: linkMessage)
+        for message in [linkMessage, closeMessage] {
+            configuration.userContentController.add(WeakMessageHandler(context.coordinator), name: message)
+        }
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         context.coordinator.attach(webView)
@@ -116,6 +121,10 @@ struct MarkdownWebView: NSViewRepresentable {
         }
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == closeMessage {
+                webView?.window?.performClose(nil)
+                return
+            }
             guard let address = message.body as? String, let url = URL(string: address) else { return }
             linkLog.info("link \(url.absoluteString, privacy: .public)")
             openLink(url)
