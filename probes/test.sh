@@ -94,6 +94,8 @@ xcrun swiftc -parse-as-library "$PROBES/../App/LineBreaks.swift" "$PROBES/line_b
 check "Fix button turns newlines into hard line breaks (fences untouched)" "$PROBES/line_breaks"
 xcrun swiftc -O -parse-as-library "$PROBES/latex_fix.swift" -o "$PROBES/latex_fix" -F "$FRAMEWORKS" -Xlinker -rpath -Xlinker "$FRAMEWORKS"
 check "Fix button turns LaTeX into Unicode (math spans, bare commands; code and \$ untouched)" "$PROBES/latex_fix"
+xcrun swiftc -parse-as-library "$PROBES/../App/EditButton.swift" "$PROBES/../App/LineBreaks.swift" "$PROBES/history_button.swift" -o "$PROBES/history_button" -F "$FRAMEWORKS" -Xlinker -rpath -Xlinker "$FRAMEWORKS"
+check "History button starts differ with the file" "$PROBES/history_button"
 xcrun swiftc -parse-as-library "$PROBES/../App/WikiLinks.swift" "$PROBES/wiki_links/resolve.swift" -o "$PROBES/wiki_links/resolve" 2>/dev/null
 check "wiki links to pages elsewhere in the folder tree, missing ones named for the editor" "$PROBES/wiki_links/resolve"
 xcrun swiftc -parse-as-library "$PROBES/../App/TabNavigation.swift" "$PROBES/tab_keys.swift" -o "$PROBES/tab_keys" 2>/dev/null

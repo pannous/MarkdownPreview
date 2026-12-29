@@ -7,6 +7,7 @@ private let editorOverrideKey = "editorBundleIdentifier"
 /// Keeps the button clear of the web view's overlay scroller.
 private let scrollerClearance: CGFloat = 20
 private let preferredEditorBundleIdentifiers = ["com.sublimetext.4", "com.sublimetext.3", "com.microsoft.VSCode", "com.apple.TextEdit"]
+private let differBundleIdentifier = "com.pannous.differ.app"
 /// The editor's command line tool, which opens a path not on disk yet as a new, unsaved file
 private let commandLineTools = ["com.sublimetext.4": "Contents/SharedSupport/bin/subl", "com.sublimetext.3": "Contents/SharedSupport/bin/subl",
                                 "com.microsoft.VSCode": "Contents/Resources/app/bin/code"]
@@ -46,6 +47,36 @@ struct EditButton: View {
     }
 }
 
+/// The differ app shows the git history of one file, a diff at a time.
+enum Differ {
+    static var applicationURL: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: differBundleIdentifier) }
+
+    /// Starts a new instance per file: a running differ keeps showing the file it was started with
+    static func showHistory(of fileURL: URL, in applicationURL: URL) {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.arguments = [fileURL.path]
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: applicationURL, configuration: configuration) { _, error in
+            guard let error else { return }
+            DispatchQueue.main.async { NSAlert(error: error).runModal() }
+        }
+    }
+}
+
+/// History (⌘⌥⇧D, as in Sublime Text) shows the file's git history; absent when differ is not installed.
+struct HistoryButton: View {
+    let fileURL: URL
+
+    var body: some View {
+        if let differ = Differ.applicationURL {
+            Button { Differ.showHistory(of: fileURL, in: differ) } label: { Label("History", systemImage: "clock.arrow.circlepath") }
+                .keyboardShortcut("d", modifiers: [.command, .option, .shift])
+                .help("Show the file's git history in differ (⌘⌥⇧D)")
+                .floating()
+        }
+    }
+}
+
 /// Fix (⌘⇧L) rewrites the file so every newline inside a paragraph becomes a hard line break and LaTeX becomes Unicode
 /// (`\(\lambda x\)`, `\alpha` → λx, α); live reload shows the result.
 struct FixLineBreaksButton: View {
@@ -65,6 +96,7 @@ struct FileButtons: View {
 
     var body: some View {
         HStack {
+            HistoryButton(fileURL: fileURL)
             FixLineBreaksButton(fileURL: fileURL)
             EditButton(fileURL: fileURL)
         }
